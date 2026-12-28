@@ -6,6 +6,9 @@ A unified toolkit for loading, visualizing, and converting parametric hand model
 
 ![Left hands of ten models side by side: MANO, DART, UmeTrack, PIANO, NIMBLE, UHM, SOMA-X, MHR, Anny and GNM](assets/models.png)
 
+
+https://github.com/user-attachments/assets/7a121eb9-66a8-459c-b1ee-a2b1a25acaa9
+
 ## Supported models
 
 Every model can be loaded in Python, shown in the viewer, and converted to any other model that shares a part (hand or body). HTML and DART are converted as MANO; FARM is not converted.
