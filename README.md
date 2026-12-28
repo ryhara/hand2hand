@@ -4,6 +4,8 @@
 
 A unified toolkit for loading, visualizing, and converting parametric hand models (including body and face models).
 
+![Left hands of ten models side by side: MANO, DART, UmeTrack, PIANO, NIMBLE, UHM, SOMA-X, MHR, Anny and GNM](assets/models.png)
+
 ## Supported models
 
 Every model can be loaded in Python, shown in the viewer, and converted to any other model that shares a part (hand or body). HTML and DART are converted as MANO; FARM is not converted.
@@ -260,6 +262,18 @@ Registering under an existing name replaces the built-in class.
 ### Viewer
 
 Compare models side by side, and try conversions on the **Convert** page, in your browser (localhost only).
+
+<p align="center">
+  <img src="assets/viewer_models.png" width="49%" alt="The viewer: the list of supported models next to four left hands (MANO, DART, NIMBLE and MHR)">
+  <img src="assets/viewer_controls.png" width="49%" alt="The viewer: a MANO left hand with numbered joints, next to sliders for its shape and pose">
+</p>
+
+The **Convert** page shows the source and the converted result side by side, or overlaid, with the evaluation at the bottom.
+
+<p align="center">
+  <img src="assets/convert_side_by_side.png" width="49%" alt="The Convert page: a MANO left hand and the GNM hand converted from it, side by side">
+  <img src="assets/convert_overlay.png" width="49%" alt="The Convert page: the same two hands overlaid">
+</p>
 
 ```bash
 hand2hand-viewer --model-dir models  # http://127.0.0.1:8000
