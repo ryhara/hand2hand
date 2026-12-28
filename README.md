@@ -282,6 +282,14 @@ python -m hand2hand.viewer --model-dir models  # the same, as a Python module
 
 Other options: `--port N`, `--no-browser`. In a clone of the repository, `python web/serve.py` starts it as well.
 
+On a remote server, forward the port and open `http://localhost:8000` on your machine:
+
+```bash
+ssh -L 8000:127.0.0.1:8000 server  # then, there: hand2hand-viewer --model-dir models --no-browser
+```
+
+Or let it listen on the network with `--host 0.0.0.0` and open `http://<IP address>:8000`. There is no password: whoever reaches the port can read your model files, so use it on a trusted network only. To open it under a name instead of an IP address (the server's hostname, a tunnel), add `--allow-host NAME`.
+
 ## License
 
 The hand2hand source code is released under the [Apache License 2.0](LICENSE).

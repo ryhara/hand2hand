@@ -4,7 +4,11 @@
     python web/serve.py --model-dir PATH
 
 The viewer lists the model files it recognises under "Local models". The server only
-listens on localhost, and files are only read by your own browser.
+listens on localhost, and files are only read by your own browser. To use it from another
+machine, forward the port (``ssh -L 8000:127.0.0.1:8000 server``), or let the server listen
+on the network with ``--host 0.0.0.0``: there is no password, so whoever reaches the port can
+then read the model files. Requests are only answered when they are made for an IP address,
+for ``localhost`` or for a name given with ``--allow-host`` (see ``Handler.parse_request``).
 
 This file only needs the standard library. Other pages are optional extensions: every
 ``web/<name>/serve.py`` that defines ``extend(handler, model_dir)`` is added to the same
@@ -19,9 +23,11 @@ from __future__ import annotations
 import argparse
 import functools
 import importlib.util
+import ipaddress
 import json
 import os
 import posixpath
+import socket
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -31,6 +37,22 @@ WEB_DIR = Path(__file__).resolve().parent
 MODEL_EXTENSIONS = {".pkl", ".npz", ".npy", ".pt", ".pth", ".json", ".fbx", ".glb", ".obj", ".png"}
 MODEL_PREFIX = "/models/"
 PAGE = {"name": "Viewer", "href": "/"}
+
+
+def host_name(netloc: str | None) -> str | None:
+    """The host of a ``Host`` header or of the address part of a URL, without the port."""
+    try:
+        return urlsplit("//" + (netloc or "")).hostname
+    except ValueError:
+        return None
+
+
+def is_address(name: str) -> bool:
+    try:
+        ipaddress.ip_address(name)
+    except ValueError:
+        return False
+    return True
 
 
 def list_model_files(model_dir: Path) -> list[str]:
@@ -72,10 +94,31 @@ class Handler(SimpleHTTPRequestHandler):
     pages = [PAGE]  # served as /pages.json, for the links between the pages
     extra_files: list[str] = []  # listed after the files of the model directory
     plugins: list[str] = []  # served as /plugins.json: modules that the viewer loads
+    allowed_hosts = frozenset({"localhost"})  # names that the server may be asked by
 
     def __init__(self, *args, model_dir: Path, **kwargs):
         self.model_dir = model_dir
         super().__init__(*args, directory=str(WEB_DIR), **kwargs)
+
+    def parse_request(self):
+        # Listening on localhost is not enough: a page of another site can still send
+        # requests here, and with DNS rebinding (its own name, pointed at this address)
+        # read the answers: the model files. Such a request is made for the name of that
+        # site, so only those for an IP address or a name of this server are answered,
+        # and only from the pages of this server. For every method and extension.
+        if not super().parse_request():
+            return False
+        host, origin = self.headers.get("Host"), self.headers.get("Origin")
+        name = host_name(host)
+        if not name or not (is_address(name) or name in self.allowed_hosts):
+            self.send_error(
+                403, f"Not a name of this server: {name} (start it with --allow-host NAME)"
+            )
+            return False
+        if origin is not None and urlsplit(origin).netloc.lower() != host.lower():
+            self.send_error(403, "Only the pages of this server are answered")
+            return False
+        return True
 
     def end_headers(self):
         # Always revalidate, so that edits to the viewer show up on reload.
@@ -170,7 +213,21 @@ def main(start: str = "/") -> None:
         default=Path(os.environ.get("HAND2HAND_MODEL_DIR", "models")),
         help="directory with your model files (default: $HAND2HAND_MODEL_DIR or ./models)",
     )
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="address to listen on (default: 127.0.0.1, this machine only); 0.0.0.0 for "
+        "every address of this machine: whoever reaches the port can read the model files",
+    )
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument(
+        "--allow-host",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="a name under which the server is reached, besides localhost and IP addresses "
+        "(e.g. the name of this machine in the network, or of a tunnel); may be repeated",
+    )
     parser.add_argument("--no-browser", action="store_true", help="do not open a browser")
     args = parser.parse_args()
 
@@ -181,9 +238,26 @@ def main(start: str = "/") -> None:
     pages = handler.pages
     if not any(page["href"] == start for page in pages):
         start = "/"
+    names = [args.host, *args.allow_host]
+    handler.allowed_hosts = handler.allowed_hosts | {name.lower() for name in names}
     handler = functools.partial(handler, model_dir=model_dir)
-    server = Server(("127.0.0.1", args.port), handler)
-    url = f"http://127.0.0.1:{args.port}"
+    ipv6 = ":" in args.host
+    server_class = (
+        type("Server6", (Server,), {"address_family": socket.AF_INET6}) if ipv6 else Server
+    )
+    server = server_class((args.host, args.port), handler)
+    # Every address of this machine: the page is opened on this machine itself.
+    shown = {"0.0.0.0": "127.0.0.1", "::": "::1", "": "127.0.0.1"}.get(args.host, args.host)
+    url = f"http://{f'[{shown}]' if ':' in shown else shown}:{args.port}"
+    try:
+        local = ipaddress.ip_address(shown).is_loopback
+    except ValueError:
+        local = shown == "localhost"
+    if not local or shown != args.host:
+        print(
+            "The server can be reached from other machines, without a password: "
+            "whoever reaches the port can read the model files."
+        )
     print(f"Model directory: {model_dir}")
     for page in pages:
         print(f"{page['name']}: {url}{page['href']}")
