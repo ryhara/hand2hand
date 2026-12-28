@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hand2hand viewer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <aside id="panel">
+    <header class="app-head">
+      <h1>hand2hand <span>viewer</span></h1>
+      <nav id="pages" class="segmented pages" aria-label="Pages" hidden></nav>
+      <button id="theme" class="icon-btn theme-btn" title="Toggle theme" aria-label="Toggle theme">
+        <span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">☾</span>
+      </button>
+    </header>
+
+    <section>
+      <h2>Supported models</h2>
+      <div id="models"></div>
+    </section>
+
+    <section>
+      <h2>Display</h2>
+      <div id="plugins" hidden></div>
+      <div class="display-row">
+        <label class="switch"><input type="checkbox" role="switch" id="opt-skel" checked><span class="track"></span><span>Skeleton</span></label>
+        <label class="switch" title="Index of each joint in the model's output"><input type="checkbox" role="switch" id="opt-numbers"><span class="track"></span><span>Joint numbers</span></label>
+        <label class="switch"><input type="checkbox" role="switch" id="opt-wire"><span class="track"></span><span>Wireframe</span></label>
+        <label class="switch" title="Shade each triangle flat instead of interpolating vertex normals"><input type="checkbox" role="switch" id="opt-flat"><span class="track"></span><span>Flat shading</span></label>
+        <label class="switch"><input type="checkbox" role="switch" id="opt-axes"><span class="track"></span><span>Axes</span></label>
+        <label class="switch"><input type="checkbox" role="switch" id="opt-grid" checked><span class="track"></span><span>Floor</span></label>
+        <label class="switch"><input type="checkbox" role="switch" id="opt-labels" checked><span class="track"></span><span>Labels</span></label>
+        <label class="switch" title="Each model's own coordinate frame, at its origin (the wrist for hands)"><input type="checkbox" role="switch" id="opt-frames" checked><span class="track"></span><span>Model frames</span></label>
+      </div>
+      <div class="keypoints" title="How the joints of every model are drawn">
+        <span>Keypoints</span>
+        <select id="kp-shape" aria-label="Keypoint marker">
+          <option value="square">■ Square</option>
+          <option value="circle">● Circle</option>
+          <option value="diamond">◆ Diamond</option>
+          <option value="triangle">▲ Triangle</option>
+          <option value="ring">○ Ring</option>
+          <option value="cross">✕ Cross</option>
+          <option value="plus">＋ Plus</option>
+        </select>
+        <input type="range" id="kp-size" min="2" max="20" step="1" aria-label="Keypoint size">
+        <output id="kp-size-out"></output>
+        <label class="color-field" title="Keypoint color"><input type="color" id="kp-color" aria-label="Keypoint color"></label>
+        <button type="button" class="row-reset" id="kp-reset" title="Reset the keypoints" aria-label="Reset the keypoints">↺</button>
+      </div>
+      <div class="segmented" role="group" aria-label="View">
+        <button data-view="palm" aria-pressed="true" title="Palm towards the camera, fingers up">Palm</button>
+        <button data-view="back" aria-pressed="false" title="Back of the hand towards the camera">Back</button>
+        <button data-view="original" aria-pressed="false" title="Each model's own orientation">Original</button>
+      </div>
+    </section>
+
+    <div id="instances"></div>
+  </aside>
+  <div id="panel-resize" role="separator" aria-orientation="vertical" title="Drag to resize, double-click to reset"></div>
+  <main id="view">
+    <button id="screenshot" class="icon-btn view-btn" title="Save a screenshot of the 3D view (PNG)" aria-label="Save screenshot">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    </button>
+    <div class="controls-hint">
+      <span><kbd>Drag</kbd> rotate</span>
+      <span><kbd>Right-drag</kbd> pan</span>
+      <span><kbd>Scroll</kbd> zoom</span>
+      <span><kbd>Click</kbd> a model to show its controls</span>
+      <span><kbd>Double-click</kbd> a slider to reset it</span>
+    </div>
+  </main>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/nav.js"></script>
+</body>
+</html>

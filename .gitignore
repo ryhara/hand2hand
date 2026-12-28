@@ -1,0 +1,29 @@
+# Model files (never commit: redistribution is prohibited by their licenses)
+/models/
+*.pkl
+*.npz
+*.npy
+*.pt
+*.pth
+*.ckpt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Web
+node_modules/
+web/dist/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

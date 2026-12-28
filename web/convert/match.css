@@ -1,0 +1,22 @@
+/* "Match pose" in the viewer (match.js): a card that stands out from the display switches. */
+.match-pose {
+  margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px;
+  background: var(--accent-soft);
+}
+.match-pose .switch { display: flex; gap: 10px; }
+.match-pose .switch .track { width: 36px; height: 20px; }
+.match-pose .switch .track::after { width: 16px; height: 16px; }
+.match-pose .switch input:checked + .track::after { transform: translateX(16px); }
+.match-title { font-size: 14px; font-weight: 650; }
+.match-note { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.match-status { margin: 8px 0 0; font-size: 12px; font-weight: 500; white-space: pre-line; }
+.match-status.error-text { color: var(--danger); }
+.match-bar { display: block; width: 100%; height: 4px; margin-top: 8px; accent-color: var(--accent); }
+
+/* The cards of the matched models. */
+.instance[data-pose] h3::after {
+  margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 600;
+  vertical-align: middle; color: var(--accent); background: var(--accent-soft);
+}
+.instance[data-pose="reference"] h3::after { content: "Pose reference"; }
+.instance[data-pose="follower"] h3::after { content: "Follows"; }

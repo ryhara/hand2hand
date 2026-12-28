@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hand2hand convert</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="convert.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <aside class="side-panel" id="side-left">
+    <header class="app-head">
+      <h1>hand2hand <span>convert</span></h1>
+      <nav id="pages" class="segmented pages" aria-label="Pages" hidden></nav>
+    </header>
+    <label class="field model-field"><span>Left model</span><select aria-label="Left model"></select></label>
+    <div class="side-body"></div>
+  </aside>
+
+  <main id="stage">
+    <div class="toolbar">
+      <p id="result" class="result" aria-live="polite"></p>
+      <div class="options">
+        <label class="field method-field" id="method-field" title="How the conversion is computed" hidden><span>Method</span><select id="method" aria-label="Conversion method"></select></label>
+        <label class="switch" title="Also convert the shape (off: pose only)"><input type="checkbox" role="switch" id="opt-shape" checked><span class="track"></span><span>Convert shape</span></label>
+        <label class="switch" title="Also match the surfaces of the two models (the thickness of a hand, the build of a body), not only the keypoints. Bodies are then matched on the surface in every pose, which is slower. Off: keypoints only."><input type="checkbox" role="switch" id="opt-surface" checked><span class="track"></span><span>Match surface</span></label>
+        <details class="priors" id="priors" hidden>
+          <summary title="Weights of the priors of the fit: what keeps the values that the data does not determine small">Priors</summary>
+          <div class="priors-panel">
+            <p class="priors-note">Weights of the priors of the fit to the target model. A larger weight keeps the values closer to rest; 0 turns a prior off.</p>
+            <div id="prior-list" class="prior-list"></div>
+            <button type="button" class="text-btn" id="priors-reset">Reset to defaults</button>
+          </div>
+        </details>
+        <label class="switch" title="Draw both hands at the same place, wrists together"><input type="checkbox" role="switch" id="opt-overlay"><span class="track"></span><span>Overlay</span></label>
+        <label class="switch" title="Compare the two models: joints, surface, volume, and the view of a camera facing them"><input type="checkbox" role="switch" id="opt-eval" checked><span class="track"></span><span>Evaluate</span></label>
+        <label class="switch"><input type="checkbox" role="switch" id="opt-skel" checked><span class="track"></span><span>Skeleton</span></label>
+        <label class="switch"><input type="checkbox" role="switch" id="opt-wire"><span class="track"></span><span>Wireframe</span></label>
+        <div class="segmented" role="group" aria-label="View">
+          <button data-view="palm" aria-pressed="true">Palm</button>
+          <button data-view="back" aria-pressed="false">Back</button>
+          <button data-view="original" aria-pressed="false">Original</button>
+        </div>
+        <button id="theme" class="icon-btn theme-btn" title="Toggle theme" aria-label="Toggle theme">
+          <span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+    </div>
+    <div id="view">
+      <div class="divider" aria-hidden="true"></div>
+      <div class="direction" role="group" aria-label="Conversion direction">
+        <span class="end" id="name-left">—</span>
+        <button type="button" class="arrow" data-dir="-1" title="Convert the right model to the left one" aria-label="Convert right to left">←</button>
+        <input type="range" id="direction" min="-1" max="1" step="1" value="0" aria-label="Conversion direction: left, off, right">
+        <button type="button" class="arrow" data-dir="1" title="Convert the left model to the right one" aria-label="Convert left to right">→</button>
+        <span class="end" id="name-right">—</span>
+      </div>
+      <div class="run" role="group" aria-label="Conversion">
+        <button type="button" id="convert" class="run-btn primary" title="Convert the source model to the other one" disabled>Convert</button>
+        <button type="button" id="stop" class="run-btn" title="Stop the conversion that is running" hidden>Stop</button>
+        <label class="switch" title="Convert again whenever the source model or an option changes"><input type="checkbox" role="switch" id="opt-auto"><span class="track"></span><span>Auto</span></label>
+        <div class="busy" id="busy" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span><span id="busy-text">Fitting…</span>
+          <progress id="busy-bar" max="1" aria-label="Progress of the conversion"></progress>
+        </div>
+      </div>
+      <div class="view-foot">
+        <details class="evaluation" id="evaluation" hidden>
+          <summary><span class="chev" aria-hidden="true"></span><h2>Evaluation <span id="evaluation-ref"></span></h2><span class="brief" id="evaluation-brief"></span></summary>
+          <table><tbody></tbody></table>
+        </details>
+        <div class="controls-hint">
+          <span><kbd>Drag</kbd> rotate</span>
+          <span><kbd>Right-drag</kbd> pan</span>
+          <span><kbd>Scroll</kbd> zoom</span>
+          <span><kbd>Double-click</kbd> a slider to reset it</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="side-panel" id="side-right">
+    <label class="field model-field"><span>Right model</span><select aria-label="Right model"></select></label>
+    <div class="side-body"></div>
+    <footer class="notice">
+      <p>For non-commercial research and educational use only. Each model is subject to its own license,
+        and converted results may be subject to the licenses of both models.</p>
+    </footer>
+  </aside>
+  <script type="module" src="convert.js"></script>
+  <script type="module" src="../js/nav.js"></script>
+</body>
+</html>

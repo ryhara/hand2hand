@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hand2hand"
+version = "0.1.0"
+description = "A unified toolkit for visualizing and converting parametric hand models."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Ryosei Hara" }]
+requires-python = ">=3.9"
+keywords = ["hand model", "body model", "MANO", "SMPL-X", "MHR", "conversion", "visualization"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "numpy>=1.21",
+    "pillow>=8",
+    "scipy>=1.7",
+]
+
+[project.urls]
+Repository = "https://github.com/ryhara/hand2hand"
+Issues = "https://github.com/ryhara/hand2hand/issues"
+
+[project.scripts]
+hand2hand-viewer = "hand2hand.viewer:main"
+
+[project.optional-dependencies]
+torch = [
+    "torch>=2.0",
+]
+# SOMA-X (NVIDIA): optional, needs Python 3.10+ and PyTorch.
+soma = [
+    "py-soma-x>=0.3.6; python_version >= '3.10'",
+]
+# Anny (NAVER LABS Europe): optional, needs Python 3.10+ and PyTorch. Its assets come with it.
+anny = [
+    "anny>=0.6.2; python_version >= '3.10'",
+]
+# Everything above.
+all = [
+    "torch>=2.0",
+    "py-soma-x>=0.3.6; python_version >= '3.10'",
+    "anny>=0.6.2; python_version >= '3.10'",
+]
+
+
+[dependency-groups]
+dev = [
+    "pytest>=7",
+    "ruff>=0.4",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hand2hand"]
+
+# The viewer (static files and its server) is shipped as package data; see hand2hand/viewer.py.
+[tool.hatch.build.targets.wheel.force-include]
+"web" = "hand2hand/web"
+
+[tool.hatch.build.targets.sdist]
+# Anchored at the project root: "web" alone would also match tests/web.
+include = ["/src/hand2hand", "/web", "/README.md", "/LICENSE", "/pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

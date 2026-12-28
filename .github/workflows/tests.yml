@@ -1,0 +1,44 @@
+name: Tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # The viewer tests compare the JavaScript models with the Python ones.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: uv sync
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      # Model files are not available here: tests that need them are skipped.
+      - run: uv run pytest
+
+  torch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --extra torch
+      - run: uv run pytest tests/test_torch_backend.py tests/conversion/test_model_consistency.py
